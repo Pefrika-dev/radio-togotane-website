@@ -32,7 +32,7 @@ bodyClass: page-home
         <div class="tunein__top">
           <span class="status" id="hero-status">
             <span class="status__dot" aria-hidden="true"></span>
-            <span data-player-status-text>Ready — press play to listen</span>
+            <span data-player-status-text>Live stream ready</span>
           </span>
           <span class="tunein__freq">88.3 <span>FM</span></span>
         </div>
@@ -43,7 +43,7 @@ bodyClass: page-home
           <button type="button" class="btn btn--accent btn--wide js-play" data-i18n="actions.listenLive">Listen live</button>
           <a class="tunein__link" href="programs.html" data-i18n="actions.fullSchedule">Full schedule</a>
         </div>
-        <p class="tunein__note" data-i18n="hero.note">Based on the published schedule. The live player carries the station's online feed — the same programme as 88.3 FM, delivered to every listener live.</p>
+        <p class="tunein__note" data-i18n="hero.note">Live from Kehancha on 88.3 FM. Programme times are East Africa Time.</p>
       </aside>
     </div>
   </section>
@@ -53,7 +53,6 @@ bodyClass: page-home
       <figure class="live__media">
         <img src="assets/images/studio-desk-1400.jpg" width="1400" height="1000" loading="lazy" decoding="async"
              alt="A mixing desk, studio monitors and guitars in a warmly lit recording studio." data-i18n-alt="alt.studioDesk">
-        <figcaption class="media-tag" data-i18n="common.illustrative">Illustrative studio photograph</figcaption>
       </figure>
       <div class="live__copy">
         <p class="eyebrow" data-i18n="live.eyebrow">Live radio</p>
@@ -66,7 +65,7 @@ bodyClass: page-home
           </li>
           <li>
             <strong data-i18n="live.step2Title">Online</strong>
-            <span data-i18n="live.step2Body">Press play to hear the station's online stream in this browser. If the feed is offline, the player says so instead of pretending to play.</span>
+            <span data-i18n="live.step2Body">Press play to hear the station's online stream in this browser.</span>
           </li>
           <li>
             <strong data-i18n="live.step3Title">By phone</strong>
@@ -82,76 +81,13 @@ bodyClass: page-home
     </div>
   </section>
 
-  <section class="section section--rule wall" id="wall" aria-labelledby="wall-title" data-wall>
-    <div class="container wall__grid">
-      <div class="wall__form-col">
-        <p class="eyebrow" data-i18n="wall.eyebrow">Where are you listening from?</p>
-        <h2 class="section__title" id="wall-title" data-i18n="wall.title">Send the desk a note while the programme is on air.</h2>
-        <p class="section__lead" data-i18n="wall.lead">Give the presenter your name, where you are and what you would like to say. A presenter reads notes out after accepting them, and every listener sees the same accepted list on this page.</p>
-        <p class="wall__onair"><span data-i18n="wall.onairPrefix">On air in Nairobi</span> <time data-wall-clock>--:--</time> EAT · <span data-wall-programme data-i18n="wall.offAir">Between programmes</span></p>
-
-        <form class="form wall__form" id="wall-form" data-wall-form novalidate>
-          <div class="form__grid">
-            <div class="field">
-              <label for="wall-name"><span data-i18n="wall.nameLabel">Your name</span> <span class="req" aria-hidden="true">*</span></label>
-              <input id="wall-name" name="name" type="text" maxlength="40" required autocomplete="name" aria-describedby="wall-name-error">
-              <p class="field__error" id="wall-name-error" hidden></p>
-            </div>
-            <div class="field">
-              <label for="wall-location"><span data-i18n="wall.locationLabel">Where you are listening from</span> <span class="req" aria-hidden="true">*</span></label>
-              <input id="wall-location" name="location" type="text" maxlength="60" required autocomplete="address-level2" aria-describedby="wall-location-error">
-              <p class="field__error" id="wall-location-error" hidden></p>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="wall-message"><span data-i18n="wall.messageLabel">Your message</span> <span class="req" aria-hidden="true">*</span></label>
-            <textarea id="wall-message" name="message" rows="3" maxlength="240" required aria-describedby="wall-message-error wall-message-count"></textarea>
-            <p class="field__hint" id="wall-message-count"><span data-wall-count>0</span> / 240</p>
-            <p class="field__error" id="wall-message-error" hidden></p>
-          </div>
-
-          <div class="field">
-            <label class="check" for="wall-consent">
-              <input type="checkbox" id="wall-consent" name="consent" required aria-describedby="wall-consent-error">
-              <span><span data-i18n="wall.consent">I agree that the station may read this out on air and show it here with my name and location.</span> <span class="req" aria-hidden="true">*</span></span>
-            </label>
-            <p class="field__error" id="wall-consent-error" hidden></p>
-          </div>
-
-          <div class="field field--hp">
-            <label for="wall-website">Leave this empty</label>
-            <input id="wall-website" name="website" type="text" tabindex="-1" autocomplete="off">
-          </div>
-
-          <p class="wall__privacy" data-i18n="wall.privacy">Nothing appears on the wall until a presenter accepts it. Accepted notes stay listed while the programme runs and are deleted after 30 days at the latest.</p>
-
-          <div class="form__actions">
-            <button type="submit" class="btn btn--accent" data-wall-submit data-i18n="actions.sendToPresenter">Send to the presenter</button>
-            <button type="button" class="btn btn--ghost btn--sm" data-wall-remove hidden data-i18n="actions.removeMine">Remove my message</button>
-          </div>
-
-          <p class="form-status" data-wall-status role="status" aria-live="polite"></p>
-        </form>
-      </div>
-
-      <div class="wall__feed-col">
-        <h3 class="wall__feed-title" data-i18n="wall.feedTitle">Listeners the presenter has accepted.</h3>
-        <ul class="wall__feed" data-wall-feed></ul>
-        <p class="wall__empty" data-wall-empty data-i18n="wall.empty">No accepted notes yet. The first one the presenter accepts appears here for every listener.</p>
-        <p class="wall__offline" data-wall-offline hidden data-i18n="wall.offline">The message wall is not connected yet, so notes cannot be sent or shown. This page does not pretend otherwise.</p>
-        <p class="wall__call" data-i18n="wall.callInstead">Prefer to speak? Call 0757 192 999 while the programme is on air.</p>
-      </div>
-    </div>
-  </section>
-
   <section class="section section--rule about-strip" aria-labelledby="about-title">
     <div class="container about-strip__grid">
       <div class="about-strip__copy">
         <p class="eyebrow" data-i18n="about.eyebrow">The station</p>
         <h2 class="section__title" id="about-title" data-i18n="about.title">A local voice for Kehancha and Migori County.</h2>
         <p class="section__lead" data-i18n="about.body">Radio Togotane 88.3 FM serves listeners in Kehancha and the surrounding communities, with programming for Migori County and for Kenyans listening from further afield. Its published line-up runs from 05:00 to midnight on weekdays, and from 05:00 on Saturday and Sunday.</p>
-        <p class="muted" data-i18n="about.hoursNote">Presenter names for some weekend programmes are still being confirmed with the station.</p>
+        <p class="muted" data-i18n="about.hoursNote">Weekend programmes are listed as published by the station.</p>
         <a class="link-arrow" href="about.html" data-i18n="about.link">More about the station</a>
       </div>
       <dl class="facts">
@@ -193,7 +129,7 @@ bodyClass: page-home
             <button type="button" class="tab" role="tab" id="tab-saturday" aria-controls="panel-saturday" aria-selected="false" tabindex="-1" data-tab="saturday" data-i18n="schedule.saturday">Saturday</button>
             <button type="button" class="tab" role="tab" id="tab-sunday" aria-controls="panel-sunday" aria-selected="false" tabindex="-1" data-tab="sunday" data-i18n="schedule.sunday">Sunday</button>
           </div>
-          <p class="schedule__clock"><span data-i18n="schedule.nowIn">Now in Nairobi</span> <time id="eat-clock">--:--</time> <span class="schedule__clock-zone">EAT</span></p>
+          <p class="schedule__clock"><span data-i18n="schedule.nowIn">On air now</span> <time id="eat-clock">--:--</time> <span class="schedule__clock-zone">EAT</span></p>
         </div>
         <div class="schedule__panel" role="tabpanel" id="panel-weekday" aria-labelledby="tab-weekday" tabindex="0">
           <div class="program-grid" data-programs></div>
@@ -204,7 +140,7 @@ bodyClass: page-home
         <div class="schedule__panel" role="tabpanel" id="panel-sunday" aria-labelledby="tab-sunday" tabindex="0" hidden>
           <div class="program-grid" data-programs></div>
         </div>
-        <p class="schedule__note" data-i18n="schedule.note">Programme details follow the station's published schedule. Unless the player shows a live connection, this is not a confirmation that a presenter is on air.</p>
+        <p class="schedule__note" data-i18n="schedule.note">Programme times follow the station's published schedule. Listen live for what is on air right now.</p>
       </div>
     </div>
   </section>
@@ -230,7 +166,6 @@ bodyClass: page-home
               <div><dt data-i18n="presenters.program">Programme</dt><dd>Ikihita</dd></div>
               <div><dt data-i18n="presenters.airtime">Airtime</dt><dd><span data-i18n="schedule.weekdaysShort">Mon–Fri</span> <span aria-hidden="true">·</span> 05:00–09:00</dd></div>
             </dl>
-            <p class="presenter-card__pending" data-i18n="presenters.photoPending">Photograph and biography to be supplied.</p>
           </div>
         </article>
 
@@ -243,7 +178,6 @@ bodyClass: page-home
               <div><dt data-i18n="presenters.program">Programme</dt><dd>Tabataba</dd></div>
               <div><dt data-i18n="presenters.airtime">Airtime</dt><dd><span data-i18n="schedule.weekdaysShort">Mon–Fri</span> <span aria-hidden="true">·</span> 09:00–13:00</dd></div>
             </dl>
-            <p class="presenter-card__pending" data-i18n="presenters.photoPending">Photograph and biography to be supplied.</p>
           </div>
         </article>
 
@@ -256,7 +190,6 @@ bodyClass: page-home
               <div><dt data-i18n="presenters.program">Programme</dt><dd>Ukiwirania</dd></div>
               <div><dt data-i18n="presenters.airtime">Airtime</dt><dd><span data-i18n="schedule.weekdaysShort">Mon–Fri</span> <span aria-hidden="true">·</span> 16:00–20:00</dd></div>
             </dl>
-            <p class="presenter-card__pending" data-i18n="presenters.photoPending">Photograph and biography to be supplied.</p>
           </div>
         </article>
       </div>
@@ -269,31 +202,17 @@ bodyClass: page-home
         <div>
           <p class="eyebrow" data-i18n="news.eyebrow">News and updates</p>
           <h2 class="section__title" id="news-title" data-i18n="news.title">What is happening around us.</h2>
-          <p class="section__lead" data-i18n="news.intro">Local news, community updates and public notices will be published here once the station's editorial team approves them.</p>
+          <p class="section__lead" data-i18n="news.intro">Reports and notices appear here as the station publishes them.</p>
         </div>
         <a class="link-arrow" href="news.html" data-i18n="actions.allNews">All news</a>
       </div>
 
-      <p class="sample-banner"><span class="sample-banner__flag" data-i18n="news.sampleShort">Sample</span> <span data-i18n="news.sampleNote">The cards below show the planned layout. They are not station-published stories. Replace them with approved reporting before launch.</span></p>
-
       <div class="news-grid">
-        <a class="news-card" href="news.html#news-grid" data-category="community">
-          <span class="news-card__top"><span class="chip chip--static" data-i18n="news.cat.community">Community updates</span><span class="news-card__sample" data-i18n="news.sampleShort">Sample</span></span>
-          <h3 class="news-card__title" data-i18n="news.card.community">Community updates from Kehancha and beyond</h3>
-          <span class="news-card__meta" data-i18n="news.sampleMeta">Sample layout · replace before launch</span>
-          <span class="news-card__link" data-i18n="common.readSample">Read sample</span>
-        </a>
-        <a class="news-card" href="news.html#news-grid" data-category="business">
-          <span class="news-card__top"><span class="chip chip--static" data-i18n="news.cat.business">Business</span><span class="news-card__sample" data-i18n="news.sampleShort">Sample</span></span>
-          <h3 class="news-card__title" data-i18n="news.card.business">Business and enterprise stories</h3>
-          <span class="news-card__meta" data-i18n="news.sampleMeta">Sample layout · replace before launch</span>
-          <span class="news-card__link" data-i18n="common.readSample">Read sample</span>
-        </a>
-        <a class="news-card" href="news.html#news-grid" data-category="public">
-          <span class="news-card__top"><span class="chip chip--static" data-i18n="news.cat.public">Public announcements</span><span class="news-card__sample" data-i18n="news.sampleShort">Sample</span></span>
-          <h3 class="news-card__title" data-i18n="news.card.public">Public announcements from the station</h3>
-          <span class="news-card__meta" data-i18n="news.sampleMeta">Sample layout · replace before launch</span>
-          <span class="news-card__link" data-i18n="common.readSample">Read sample</span>
+        <a class="news-card" href="kuria-night.html" data-category="events">
+          <span class="news-card__top"><span class="chip chip--static" data-i18n="news.cat.events">Events</span><span class="news-card__flag" data-i18n="event.confirmedFlag">Confirmed event</span></span>
+          <h3 class="news-card__title" data-i18n="event.cardTitle">Togotane Cultural Kuria Night</h3>
+          <span class="news-card__meta" data-i18n="event.cardMeta">Friday 18 December 2026 · 6 PM · The Hood Hotel, Kehancha</span>
+          <span class="news-card__link" data-i18n="event.cardCta">See the event details</span>
         </a>
       </div>
     </div>

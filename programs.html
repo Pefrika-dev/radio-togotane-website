@@ -20,8 +20,8 @@
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/fraunces-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/css/styles.css?v=037eb90f">
-  <script src="assets/js/boot.js?v=037eb90f"></script>
+  <link rel="stylesheet" href="assets/css/styles.css?v=1e93f24f">
+  <script src="assets/js/boot.js?v=1e93f24f"></script>
   <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -156,7 +156,7 @@
             <button type="button" class="tab" role="tab" id="tab-saturday" aria-controls="panel-saturday" aria-selected="false" tabindex="-1" data-tab="saturday" data-i18n="schedule.saturday">Saturday</button>
             <button type="button" class="tab" role="tab" id="tab-sunday" aria-controls="panel-sunday" aria-selected="false" tabindex="-1" data-tab="sunday" data-i18n="schedule.sunday">Sunday</button>
           </div>
-          <p class="schedule__clock"><span data-i18n="schedule.nowIn">Now in Nairobi</span> <time id="eat-clock">--:--</time> <span class="schedule__clock-zone">EAT</span></p>
+          <p class="schedule__clock"><span data-i18n="schedule.nowIn">On air now</span> <time id="eat-clock">--:--</time> <span class="schedule__clock-zone">EAT</span></p>
         </div>
 
         <div class="schedule__panel" role="tabpanel" id="panel-weekday" aria-labelledby="tab-weekday" tabindex="0">
@@ -169,7 +169,7 @@
           <div class="program-grid" data-programs></div>
         </div>
 
-        <p class="schedule__note" data-i18n="schedule.note">Programme details follow the station's published schedule. Unless the player shows a live connection, this is not a confirmation that a presenter is on air.</p>
+        <p class="schedule__note" data-i18n="schedule.note">Programme times follow the station's published schedule. Listen live for what is on air right now.</p>
       </div>
 
       <noscript>
@@ -186,17 +186,17 @@
           <ul>
             <li>Sabato — 05:00–09:00 — Lucas Mwikabe</li>
             <li>Sauti ya Watoto Wetu — 09:00–12:00 — Terry Rhobi (Superlady)</li>
-            <li>Agakarai Numukuria — 12:00–16:00 — presenter to be confirmed</li>
-            <li>Iritara Reemehooro — 16:00–18:00 — presenter to be confirmed</li>
-            <li>Omongoroba Umunyoohu — 18:00–21:00 — presenter to be confirmed</li>
+            <li>Agakarai Numukuria — 12:00–16:00</li>
+            <li>Iritara Reemehooro — 16:00–18:00</li>
+            <li>Omongoroba Umunyoohu — 18:00–21:00</li>
           </ul>
           <p><strong>Sunday</strong></p>
           <ul>
-            <li>Amaitabiryo — 05:00–09:00 — presenter to be confirmed</li>
-            <li>Tusimane — 09:00–13:00 — presenter to be confirmed</li>
-            <li>Reggae Brast — 13:00–16:00 — presenter to be confirmed</li>
-            <li>Misa Mix — 16:00–19:00 — presenter to be confirmed</li>
-            <li>Gospel Sunday — 19:00–22:00 — presenter to be confirmed</li>
+            <li>Amaitabiryo — 05:00–09:00</li>
+            <li>Tusimane — 09:00–13:00</li>
+            <li>Reggae Brast — 13:00–16:00</li>
+            <li>Misa Mix — 16:00–19:00</li>
+            <li>Gospel Sunday — 19:00–22:00</li>
           </ul>
         </div>
       </noscript>
@@ -207,7 +207,7 @@
     <div class="container prose-grid">
       <div>
         <h2 class="section__title" id="notes-title" data-i18n="schedule.notesTitle">How to read this schedule.</h2>
-        <p data-i18n="schedule.notesBody1">Times are shown in 24-hour East Africa Time (Africa/Nairobi). A programme listed as ending at 00:00 finishes at midnight.</p>
+        <p data-i18n="schedule.notesBody1">Times are shown in 24-hour East Africa Time (EAT). A programme ending at 00:00 finishes at midnight.</p>
         <p data-i18n="schedule.notesBody2">Tabataba is hosted by Terry Rhobi, with Johnes Mairari presenting on some occasions. The schedule does not assume that both presenters are on air for every broadcast.</p>
         <p data-i18n="schedule.notesBody3">Public-holiday and last-minute changes are added when the station publishes them.</p>
         <a class="link-arrow" href="presenters.html" data-i18n="actions.allPresenters">All presenters</a>
@@ -286,9 +286,9 @@
 
   <div class="container footer__bottom">
     <p>© <span id="year">2026</span> Radio Togotane 88.3 FM.</p>
-    <p data-i18n="footer.proposalNote">Radio Togotane 88.3 FM — Kehancha, Migori County, Kenya. Programme and presenter details are maintained by the station; corrections are welcome.</p>
+    <p data-i18n="footer.proposalNote">Radio Togotane 88.3 FM — Kehancha, Migori County, Kenya.</p>
     <p class="footer__credit">
-      <a href="https://www.thomashondochacha.co.ke" target="_blank" rel="noopener" data-i18n="footer.credit">Design and development by Thomas Hondo Chacha — software engineer.</a>
+      <a href="https://thomashondochacha.co.ke/" target="_blank" rel="noopener" data-i18n="footer.credit">Designed and developed by Thomas Hondo Chacha</a>
     </p>
   </div>
 </footer>
@@ -309,9 +309,9 @@
     <div class="dock__status">
       <span class="status" id="player-status">
         <span class="status__dot" aria-hidden="true"></span>
-        <span id="player-status-text">Ready — press play to listen</span>
+        <span id="player-status-text">Live stream ready</span>
       </span>
-      <span class="dock__aside" data-i18n="player.pendingShort" hidden>Online audio pending</span>
+      <span class="dock__aside" data-i18n="player.pendingShort" hidden>Live stream</span>
     </div>
 
     <div class="dock__volume">
@@ -329,18 +329,18 @@
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button>
   <p class="eyebrow" data-i18n="player.dialogEyebrow">Live radio</p>
-  <h2 id="stream-dialog-title" data-i18n="player.pendingTitle">The live stream is not connected yet</h2>
-  <p data-i18n="player.pendingBody">Radio Togotane 88.3 FM has not supplied an authorised online stream address. When it does, the player on this site will carry the broadcast. Nothing is playing at the moment.</p>
+  <h2 id="stream-dialog-title" data-i18n="player.pendingTitle">Online listening is temporarily unavailable</h2>
+  <p data-i18n="player.pendingBody">The 88.3 FM broadcast continues on air. Please try the stream again shortly.</p>
   <div class="sheet__actions">
-    <a class="btn btn--accent" href="contact.html#contact-form" data-i18n="player.pendingContact">Ask about online listening</a>
+    <a class="btn btn--accent" href="contact.html#contact-form" data-i18n="player.pendingContact">Contact the station</a>
     <a class="btn btn--ghost" href="programs.html" data-i18n="actions.fullSchedule">Full schedule</a>
   </div>
-  <p class="sheet__note" data-i18n="player.pendingNote">The published programme schedule remains available while the online stream is offline.</p>
+  <p class="sheet__note" data-i18n="player.pendingNote">The programme schedule is available while the stream is unavailable.</p>
 </dialog>
 
-  <script src="assets/js/config.js?v=037eb90f" defer></script>
-  <script src="assets/js/data.js?v=037eb90f" defer></script>
-  <script src="assets/js/i18n.js?v=037eb90f" defer></script>
-  <script src="assets/js/app.js?v=037eb90f" defer></script>
+  <script src="assets/js/config.js?v=1e93f24f" defer></script>
+  <script src="assets/js/data.js?v=1e93f24f" defer></script>
+  <script src="assets/js/i18n.js?v=1e93f24f" defer></script>
+  <script src="assets/js/app.js?v=1e93f24f" defer></script>
 </body>
 </html>
