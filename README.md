@@ -170,7 +170,7 @@ Use a direct **HTTPS MP3 or AAC** stream for the widest browser support. An HLS 
 
 ### 4.2 Station details
 
-The same file holds the station name, frequency, town, county, timezone, WhatsApp number, email and phone numbers. The values currently in the file are the exact details supplied by the station. The public pages also contain the clickable phone, WhatsApp and email links, so search for `254714426619`, `togotaneradiofm@gmail.com`, `+254701395196`, `+254728506650` and `+254757192999` if any of them change. `+254757192999` is the line listeners call in on while a programme is live; it is published as a voice line only, not as a WhatsApp number, because that is all the station has stated.
+The same file holds the station name, frequency, town, county, timezone, WhatsApp number, email and the call-in phone number. The values currently in the file are the exact details supplied by the station. The public pages also contain the clickable phone, WhatsApp and email links, so search for `254714426619`, `togotaneradiofm@gmail.com` and `+254757192999` if any of them change. `+254757192999` is the line listeners call in on while a programme is live; it is published as a voice line only, not as a WhatsApp number, because that is all the station has stated.
 
 ### 4.3 Social profiles — verified, pending station confirmation
 

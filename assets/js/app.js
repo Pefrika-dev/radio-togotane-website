@@ -1893,7 +1893,7 @@
    */
 
   const DIRECTORY = window.location.pathname.replace(/[^/]*$/, '');
-  const PAGE_NAMES = ['about', 'programs', 'podcasts', 'presenters', 'news', 'advertise', 'announce', 'contact', 'studio', 'kuria-night'];
+  const PAGE_NAMES = ['about', 'programs', 'podcasts', 'presenters', 'news', 'advertise', 'announce', 'contact', 'studio', 'kuria-night', 'admin'];
   const canRoute = Boolean(window.fetch && window.history && window.history.pushState && window.DOMParser);
 
   let currentPage = '';
@@ -2698,6 +2698,709 @@
     renderStudio();
   }
 
+  /* Station dashboard --------------------------------------------------- */
+
+  const STORE_ADMIN = 'rt-admin-v1';
+  const ADMIN_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+  function adminSeedSchedule() {
+    return (data.schedule || []).map(function (item) {
+      return {
+        id: item.id,
+        name: item.name,
+        start: item.start,
+        end: item.end,
+        days: (item.days || []).join(','),
+        presenters: (item.presenters || []).map(function (p) { return p.name; }).join(', '),
+      };
+    });
+  }
+
+  function adminDaysText(value) {
+    const picked = String(value || '').split(',').filter(function (v) { return v !== ''; });
+    if (!picked.length) return 'No days set';
+    return ADMIN_DAYS.filter(function (label, index) { return picked.indexOf(String(index)) !== -1; }).join(' ');
+  }
+
+  const ADMIN_PANELS = {
+    schedule: {
+      note: 'This opens as the rundown the site publishes today, with the station’s real programme names and times. Editing it here does not change the public site: the JSON you download is what goes back into the build.',
+      fields: [
+        { key: 'name', label: 'Programme', type: 'text' },
+        { key: 'start', label: 'Starts', type: 'time' },
+        { key: 'end', label: 'Ends', type: 'time' },
+        { key: 'days', label: 'Broadcast on', type: 'days' },
+        { key: 'presenters', label: 'Presenters', type: 'text' },
+      ],
+      title: function (row) { return row.name || 'Untitled programme'; },
+      meta: function (row) { return adminDaysText(row.days) + ' · ' + (row.start || '--:--') + '–' + (row.end || '--:--') + (row.presenters ? ' · ' + row.presenters : ''); },
+      seed: adminSeedSchedule,
+    },
+    news: {
+      note: 'The station has not approved stories for the site yet, so these three are the layouts the public News page already shows, labelled the same way here. Write a real story and its status changes from "Sample layout" to "Draft".',
+      fields: [
+        { key: 'title', label: 'Headline', type: 'text' },
+        { key: 'category', label: 'Section', type: 'select', options: ['News', 'Business', 'Education', 'Health', 'Sports', 'Events', 'Public notice'] },
+        { key: 'status', label: 'Status', type: 'select', options: ['Sample layout', 'Draft', 'Approved', 'Published'] },
+        { key: 'body', label: 'Story', type: 'textarea' },
+      ],
+      title: function (row) { return row.title || 'Untitled story'; },
+      meta: function (row) { return row.category + ' · ' + row.status; },
+      seed: function () {
+        return [
+          { id: 'n1', title: 'Community news — layout sample', category: 'News', status: 'Sample layout', body: 'No approved report yet. This card exists to show the desk how a story sits on the page.' },
+          { id: 'n2', title: 'Sports results — layout sample', category: 'Sports', status: 'Sample layout', body: 'No approved results yet. The station has not confirmed fixtures or scores for publication.' },
+          { id: 'n3', title: 'Public notice — layout sample', category: 'Public notice', status: 'Sample layout', body: 'No approved notice yet. Notices are published only after the station accepts them.' },
+        ];
+      },
+    },
+    events: {
+      note: 'The Kuria Night row is the event the station’s own poster announces and the public site already publishes. Anything you add here is a draft until the station confirms it — the site will not carry an event that has not been confirmed.',
+      fields: [
+        { key: 'title', label: 'Event', type: 'text' },
+        { key: 'date', label: 'Date', type: 'date' },
+        { key: 'time', label: 'Starts', type: 'time' },
+        { key: 'venue', label: 'Venue', type: 'text' },
+        { key: 'tiers', label: 'Ticket prices', type: 'text' },
+        { key: 'status', label: 'Status', type: 'select', options: ['Draft', 'Confirmed', 'Published', 'Past'] },
+      ],
+      title: function (row) { return row.title || 'Untitled event'; },
+      meta: function (row) { return [row.date, row.time, row.venue, row.tiers].filter(Boolean).join(' · ') + ' · ' + row.status; },
+      seed: function () {
+        return [
+          {
+            id: 'kuria-night',
+            title: 'Togotane Cultural Kuria Night',
+            date: '2026-12-18',
+            time: '18:00',
+            venue: 'The Hood Hotel, Kehancha',
+            tiers: 'Regular KSh 500 · VIP KSh 1,000 · VVIP KSh 2,000',
+            status: 'Published',
+          },
+        ];
+      },
+    },
+    ads: {
+      note: 'Two rows are illustrative examples so the screen is not empty — they are not bookings the station has taken. The rate card itself is still unconfirmed with the station, so no prices are suggested here.',
+      fields: [
+        { key: 'advertiser', label: 'Advertiser', type: 'text' },
+        { key: 'product', label: 'What is being advertised', type: 'text' },
+        { key: 'spots', label: 'Spots a day', type: 'number' },
+        { key: 'start', label: 'Campaign from', type: 'date' },
+        { key: 'end', label: 'Campaign to', type: 'date' },
+        { key: 'value', label: 'Agreed value (KSh)', type: 'number' },
+        { key: 'status', label: 'Status', type: 'select', options: ['Illustrative', 'Enquiry', 'Booked', 'Aired', 'Invoiced', 'Paid'] },
+      ],
+      title: function (row) { return row.advertiser || 'Unnamed advertiser'; },
+      meta: function (row) {
+        const money = row.value ? 'KSh ' + row.value : 'value not entered';
+        return [row.product, row.spots ? row.spots + ' spots/day' : null, row.start && row.end ? row.start + ' → ' + row.end : null, money, row.status].filter(Boolean).join(' · ');
+      },
+      seed: function () {
+        return [
+          { id: 'a1', advertiser: 'Example trader (illustrative)', product: 'Shop opening announcements', spots: '4', start: '', end: '', value: '', status: 'Illustrative' },
+          { id: 'a2', advertiser: 'Example school (illustrative)', product: 'Fees reminder jingle', spots: '2', start: '', end: '', value: '', status: 'Illustrative' },
+        ];
+      },
+    },
+    requests: {
+      note: 'The two rows below are illustrative so the workflow is visible; they are not calls the station received. When the store is connected, notes listeners send on air arrive in the studio queue instead, and this log is for what comes in by phone.',
+      fields: [
+        { key: 'from', label: 'Who asked', type: 'text' },
+        { key: 'phone', label: 'Number to call back', type: 'text' },
+        { key: 'type', label: 'What it is', type: 'select', options: ['Music request', 'Greeting', 'Announcement', 'Complaint', 'Market price', 'Other'] },
+        { key: 'detail', label: 'What they asked for', type: 'textarea' },
+        { key: 'status', label: 'Status', type: 'select', options: ['Illustrative', 'Queued', 'Read on air', 'Played', 'Declined'] },
+      ],
+      title: function (row) { return row.from || 'Anonymous listener'; },
+      meta: function (row) { return [row.type, row.phone ? 'callback ' + row.phone : null, row.status].filter(Boolean).join(' · '); },
+      seed: function () {
+        return [
+          { id: 'r1', from: 'Example caller (illustrative)', phone: '', type: 'Greeting', detail: 'Greetings to a family in the audience on a Saturday morning.', status: 'Illustrative' },
+          { id: 'r2', from: 'Example trader (illustrative)', phone: '', type: 'Market price', detail: 'Asks for this week’s maize prices to be read out.', status: 'Illustrative' },
+        ];
+      },
+    },
+  };
+
+  const ADMIN_SETTINGS = [
+    { key: 'streamUrl', label: 'Live stream address', type: 'text' },
+    { key: 'callIn', label: 'Call-in line for on-air shows', type: 'text' },
+    { key: 'whatsapp', label: 'WhatsApp line', type: 'text' },
+    { key: 'email', label: 'Email', type: 'text' },
+    { key: 'frequency', label: 'Frequency and town', type: 'text' },
+  ];
+
+  const ADMIN_SETTINGS_NOTE = 'These are the values the live site is built with. Changing them here does not change the site until the station’s developer rebuilds it — which is deliberate: a wrong stream address or phone number takes the site off air for every listener at once.';
+
+  const admin = { open: false, probe: null, editing: {} };
+
+  function adminSeededSettings() {
+    return {
+      streamUrl: config.streamUrl || '',
+      callIn: '+254 757 192 999',
+      whatsapp: '+254 714 426 619',
+      email: 'togotaneradiofm@gmail.com',
+      frequency: '88.3 FM · Kehancha, Migori County',
+    };
+  }
+
+  function adminStore() {
+    if (admin.store) return admin.store;
+
+    let loaded = null;
+    try {
+      loaded = JSON.parse(window.localStorage.getItem(STORE_ADMIN) || 'null');
+    } catch (err) {
+      loaded = null;
+    }
+    if (!loaded || typeof loaded !== 'object') loaded = {};
+
+    Object.keys(ADMIN_PANELS).forEach(function (key) {
+      if (!Array.isArray(loaded[key])) loaded[key] = ADMIN_PANELS[key].seed();
+    });
+    if (!loaded.settings || typeof loaded.settings !== 'object') loaded.settings = adminSeededSettings();
+
+    admin.store = loaded;
+    return loaded;
+  }
+
+  function saveAdminStore(message) {
+    try {
+      window.localStorage.setItem(STORE_ADMIN, JSON.stringify(admin.store));
+    } catch (err) {
+      adminSay('This browser is not saving between visits, so the change holds only for this session.', 'warn');
+      return;
+    }
+    if (message) adminSay(message, 'ok');
+  }
+
+  function adminSay(message, tone) {
+    const tones = { ok: 'success', warn: 'info', error: 'error' };
+    const status = $('[data-admin-status]');
+    if (!status) return;
+    status.textContent = message;
+    status.className = 'form-status admin__status' + (tones[tone] ? ' is-' + tones[tone] : '');
+  }
+
+  function adminBanner() {
+    const banner = $('[data-admin-banner]');
+    if (!banner) return;
+    const messages = {
+      200: 'Signed in. The listener queue is live against the station’s store. The rundown, news, events, advertising and request logs on this screen are saved in this browser until the store holds them too.',
+      501: 'Signed in. The station’s data store is not attached yet, so this console is running as a demonstration: everything entered here is saved in this browser and nothing is published.',
+      401: 'Signed in. The station’s store refused this code, so the live queue is unavailable and this console is demonstrating with browser-saved data.',
+    };
+    banner.textContent = messages[admin.probe] || messages[501];
+  }
+
+  function adminField(panelKey, field, value) {
+    const wrap = doc.createElement('div');
+    wrap.className = 'field';
+    wrap.setAttribute('data-field', field.key);
+    wrap.setAttribute('data-type', field.type);
+    const id = 'ad-f-' + panelKey + '-' + field.key;
+
+    if (field.type === 'days') {
+      const box = doc.createElement('fieldset');
+      box.className = 'admin__days';
+      const legend = doc.createElement('legend');
+      legend.textContent = field.label;
+      box.appendChild(legend);
+      const chosen = String(value || '').split(',');
+      ADMIN_DAYS.forEach(function (label, index) {
+        const chip = doc.createElement('label');
+        chip.className = 'admin__day';
+        const box2 = doc.createElement('input');
+        box2.type = 'checkbox';
+        box2.value = String(index);
+        box2.checked = chosen.indexOf(String(index)) !== -1;
+        chip.appendChild(box2);
+        chip.appendChild(doc.createTextNode(label));
+        box.appendChild(chip);
+      });
+      return wrap.appendChild(box), wrap;
+    }
+
+    const label = doc.createElement('label');
+    label.setAttribute('for', id);
+    label.textContent = field.label;
+    wrap.appendChild(label);
+
+    if (field.type === 'select') {
+      const select = doc.createElement('select');
+      select.id = id;
+      (field.options || []).forEach(function (option) {
+        const el = doc.createElement('option');
+        el.value = option;
+        el.textContent = option;
+        if (option === value) el.selected = true;
+        select.appendChild(el);
+      });
+      if (!value && field.options && field.options.length) select.value = field.options[0];
+      wrap.appendChild(select);
+      return wrap;
+    }
+
+    const input = field.type === 'textarea' ? doc.createElement('textarea') : doc.createElement('input');
+    input.id = id;
+    if (field.type !== 'textarea') input.type = field.type;
+    if (field.type === 'text' || field.type === 'textarea') input.autocomplete = 'off';
+    if (field.type === 'textarea') input.rows = 4;
+    input.value = value == null ? '' : String(value);
+    wrap.appendChild(input);
+    return wrap;
+  }
+
+  function adminReadField(wrap) {
+    const type = wrap.getAttribute('data-type');
+    if (type === 'days') {
+      return $$('input:checked', wrap).map(function (box) { return box.value; }).sort().join(',');
+    }
+    const control = $('input, textarea, select', wrap);
+    return control ? control.value.trim() : '';
+  }
+
+  function adminRenderForm(panelKey) {
+    const form = $('[data-admin-form="' + panelKey + '"]');
+    if (!form) return;
+    const panel = ADMIN_PANELS[panelKey];
+    const rows = adminStore()[panelKey] || [];
+    const editing = admin.editing[panelKey] ? rows.filter(function (row) { return row.id === admin.editing[panelKey]; })[0] : null;
+
+    form.textContent = '';
+    panel.fields.forEach(function (field) {
+      form.appendChild(adminField(panelKey, field, editing ? editing[field.key] : ''));
+    });
+
+    const actions = doc.createElement('div');
+    actions.className = 'form__actions';
+    const save = doc.createElement('button');
+    save.type = 'submit';
+    save.className = 'btn btn--accent btn--sm';
+    save.textContent = editing ? 'Save changes' : 'Add to the list';
+    actions.appendChild(save);
+    if (editing) {
+      const cancel = doc.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'btn btn--ghost btn--sm';
+      cancel.textContent = 'Stop editing';
+      cancel.addEventListener('click', function () {
+        admin.editing[panelKey] = '';
+        adminRenderForm(panelKey);
+      });
+      actions.appendChild(cancel);
+    }
+    form.appendChild(actions);
+
+    const note = doc.createElement('p');
+    note.className = 'admin__editor-note';
+    note.textContent = editing ? 'Editing “' + panel.title(editing) + '”.' : 'Nothing selected. Fill a field and add it, or press Edit on a row.';
+    form.appendChild(note);
+  }
+
+  function adminRenderList(panelKey) {
+    const list = $('[data-admin-list="' + panelKey + '"]');
+    if (!list) return;
+    const panel = ADMIN_PANELS[panelKey];
+    const rows = adminStore()[panelKey] || [];
+
+    list.textContent = '';
+    if (!rows.length) {
+      const empty = doc.createElement('p');
+      empty.className = 'empty-state__body';
+      empty.textContent = 'Nothing on this list. Add the first one.';
+      list.appendChild(empty);
+      return;
+    }
+
+    const ul = doc.createElement('ul');
+    ul.className = 'admin-rows';
+    rows.forEach(function (row, index) {
+      const li = doc.createElement('li');
+      li.className = 'admin-row';
+
+      const main = doc.createElement('div');
+      main.className = 'admin-row__main';
+      const title = doc.createElement('p');
+      title.className = 'admin-row__title';
+      title.textContent = panel.title(row);
+      const meta = doc.createElement('p');
+      meta.className = 'admin-row__meta';
+      meta.textContent = panel.meta(row);
+      main.appendChild(title);
+      main.appendChild(meta);
+      li.appendChild(main);
+
+      const actions = doc.createElement('div');
+      actions.className = 'admin-row__actions';
+      const edit = doc.createElement('button');
+      edit.type = 'button';
+      edit.className = 'btn btn--ghost btn--sm';
+      edit.textContent = 'Edit';
+      edit.addEventListener('click', function () {
+        admin.editing[panelKey] = row.id;
+        adminRenderForm(panelKey);
+      });
+      const remove = doc.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn btn--ghost btn--sm';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', function () {
+        adminStore()[panelKey] = rows.filter(function (item) { return item.id !== row.id; });
+        if (admin.editing[panelKey] === row.id) admin.editing[panelKey] = '';
+        saveAdminStore('Removed “' + panel.title(row) + '”. Saved in this browser; the public site is unchanged.');
+        adminRenderList(panelKey);
+        adminRenderForm(panelKey);
+        adminRenderOverview();
+      });
+      actions.appendChild(edit);
+      actions.appendChild(remove);
+      li.appendChild(actions);
+      ul.appendChild(li);
+      if (index === rows.length - 1) li.classList.add('is-last');
+    });
+    list.appendChild(ul);
+  }
+
+  function adminSettingsView() {
+    const view = $('[data-admin-settings-view]');
+    if (!view) return;
+    const live = adminSeededSettings();
+    const saved = adminStore().settings || {};
+
+    view.textContent = '';
+    ADMIN_SETTINGS.forEach(function (field) {
+      const row = doc.createElement('div');
+      row.className = 'admin-row';
+      const main = doc.createElement('div');
+      main.className = 'admin-row__main';
+      const title = doc.createElement('p');
+      title.className = 'admin-row__title';
+      title.textContent = field.label;
+      const meta = doc.createElement('p');
+      meta.className = 'admin-row__meta';
+      meta.textContent = saved[field.key] || '—';
+      main.appendChild(title);
+      main.appendChild(meta);
+      if (saved[field.key] !== live[field.key]) {
+        const flag = doc.createElement('p');
+        flag.className = 'admin-row__flag';
+        flag.textContent = 'Published on the site today: ' + (live[field.key] || 'not set');
+        main.appendChild(flag);
+      }
+      row.appendChild(main);
+      view.appendChild(row);
+    });
+
+    const note = doc.createElement('p');
+    note.className = 'admin__editor-note';
+    note.textContent = ADMIN_SETTINGS_NOTE;
+    view.appendChild(note);
+  }
+
+  function adminRenderSettings() {
+    const form = $('[data-admin-settings]');
+    if (!form) return;
+    const saved = adminStore().settings || {};
+
+    form.textContent = '';
+    ADMIN_SETTINGS.forEach(function (field) {
+      form.appendChild(adminField('settings', field, saved[field.key] || ''));
+    });
+
+    const actions = doc.createElement('div');
+    actions.className = 'form__actions';
+    const save = doc.createElement('button');
+    save.type = 'submit';
+    save.className = 'btn btn--accent btn--sm';
+    save.textContent = 'Save settings';
+    actions.appendChild(save);
+    form.appendChild(actions);
+  }
+
+  function adminRenderOverview() {
+    const box = $('[data-admin-overview]');
+    if (!box) return;
+    const store = adminStore();
+    const now = nairobiNow();
+    const current = findCurrent(now);
+    const dayName = ADMIN_DAYS[now.day];
+
+    box.textContent = '';
+
+    const cards = doc.createElement('div');
+    cards.className = 'admin__cards';
+    [
+      ['On air now', current ? current.name : t('schedule.offAirTitle'), current ? formatRange(current) : 'Between programmes'],
+      ['Dashboard clock', now.hh, dayName + ' · East Africa Time'],
+      ['Rundown entries', String((store.schedule || []).length), dayName + ' has ' + (store.schedule || []).filter(function (row) { return String(row.days || '').split(',').indexOf(String(now.day)) !== -1; }).length + ' programmes'],
+      ['Stories on the desk', String((store.news || []).length), (store.news || []).filter(function (row) { return row.status === 'Sample layout'; }).length + ' still sample layouts'],
+      ['Events', String((store.events || []).length), 'Kuria Night is published on the site'],
+      ['Ad bookings', String((store.ads || []).length), 'Rate card not confirmed with the station'],
+      ['Requests logged', String((store.requests || []).length), 'Listener notes go to the studio queue'],
+    ].forEach(function (card) {
+      const el = doc.createElement('div');
+      el.className = 'admin-card';
+      const label = doc.createElement('p');
+      label.className = 'admin-card__label';
+      label.textContent = card[0];
+      const value = doc.createElement('p');
+      value.className = 'admin-card__value';
+      value.textContent = card[1];
+      const note = doc.createElement('p');
+      note.className = 'admin-card__note';
+      note.textContent = card[2];
+      el.appendChild(label);
+      el.appendChild(value);
+      el.appendChild(note);
+      cards.appendChild(el);
+    });
+    box.appendChild(cards);
+
+    const links = doc.createElement('div');
+    links.className = 'admin__links';
+    const queue = doc.createElement('a');
+    queue.className = 'btn btn--accent btn--sm';
+    queue.href = 'studio.html';
+    queue.textContent = 'Open the on-air listener queue';
+    const wall = doc.createElement('a');
+    wall.className = 'btn btn--ghost btn--sm';
+    wall.href = 'index.html#wall';
+    wall.textContent = 'See the listener wall';
+    const site = doc.createElement('a');
+    site.className = 'btn btn--ghost btn--sm';
+    site.href = 'index.html';
+    site.textContent = 'View the public site';
+    links.appendChild(queue);
+    links.appendChild(wall);
+    links.appendChild(site);
+    box.appendChild(links);
+
+    const title = doc.createElement('h2');
+    title.className = 'admin__sub';
+    title.textContent = 'What is real on this screen.';
+    box.appendChild(title);
+
+    const rows = doc.createElement('div');
+    rows.className = 'admin__truth';
+    [
+      ['Real', 'The rundown names and times, the presenter names, the Kuria Night event, the station numbers and the live stream address all come from what the station has already published or confirmed.'],
+      ['Illustrative', 'The two advertising rows and the two request rows exist so the workflow is visible. They are not bookings taken or calls received, and each is labelled Illustrative.'],
+      ['Not connected', 'The news desk has no approved stories yet, and the public page says so. Nothing typed here reaches a listener: the site is built from files, and this console saves to this browser.'],
+      ['Needs the station', 'Advertising rates, the presenter line-up for the night, weekend show names still to be confirmed, studio address, and the store that would make the listener queue live.'],
+    ].forEach(function (entry) {
+      const row = doc.createElement('p');
+      row.className = 'admin__truth-row';
+      const flag = doc.createElement('span');
+      flag.className = 'admin__truth-flag';
+      flag.textContent = entry[0];
+      const text = doc.createElement('span');
+      text.textContent = entry[1];
+      row.appendChild(flag);
+      row.appendChild(text);
+      rows.appendChild(row);
+    });
+    box.appendChild(rows);
+  }
+
+  function adminRender() {
+    Object.keys(ADMIN_PANELS).forEach(function (key) {
+      const note = $('[data-admin-note="' + key + '"]');
+      if (note) note.textContent = ADMIN_PANELS[key].note;
+      adminRenderList(key);
+      adminRenderForm(key);
+    });
+    const settingsNote = $('[data-admin-note="settings"]');
+    if (settingsNote) settingsNote.textContent = ADMIN_SETTINGS_NOTE;
+    adminSettingsView();
+    adminRenderSettings();
+    adminRenderOverview();
+    adminBanner();
+  }
+
+  function adminShow(open) {
+    admin.open = open;
+    const gate = $('.admin__gate');
+    const shell = $('[data-admin-shell]');
+    if (gate) gate.hidden = open;
+    if (shell) shell.hidden = !open;
+    if (open) adminRender();
+  }
+
+  function adminProbeStudio() {
+    if (!studio.token) return Promise.resolve(null);
+    return window
+      .fetch('/api/studio', { headers: { 'x-studio-token': studio.token, accept: 'application/json' } })
+      .then(function (response) { return response.status; })
+      .catch(function () { return 501; });
+  }
+
+  function bindAdminPanels(scope) {
+    Object.keys(ADMIN_PANELS).forEach(function (panelKey) {
+      const panel = ADMIN_PANELS[panelKey];
+      const form = $('[data-admin-form="' + panelKey + '"]', scope);
+      const list = $('[data-admin-list="' + panelKey + '"]', scope);
+      if (!form || !list) return;
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const store = adminStore();
+        const values = {};
+        let missing = '';
+
+        panel.fields.forEach(function (field) {
+          const wrap = $('[data-field="' + field.key + '"]', form);
+          const value = wrap ? adminReadField(wrap) : '';
+          if (!value && !missing && (field.key === 'name' || field.key === 'title' || field.key === 'advertiser' || field.key === 'from')) {
+            missing = field.label;
+          }
+          values[field.key] = value;
+        });
+
+        if (missing) {
+          adminSay(missing + ' is needed before this can be saved.', 'error');
+          return;
+        }
+
+        if (admin.editing[panelKey]) {
+          const id = admin.editing[panelKey];
+          store[panelKey] = store[panelKey].map(function (row) {
+            return row.id === id ? Object.assign({}, row, values, { id: id }) : row;
+          });
+        } else {
+          values.id = panelKey + '-' + Date.now().toString(36);
+          store[panelKey] = store[panelKey].concat([values]);
+        }
+
+        admin.editing[panelKey] = '';
+        saveAdminStore('Saved “' + panel.title(values) + '” in this browser. The public site is unchanged until the station publishes it.');
+        adminRenderList(panelKey);
+        adminRenderForm(panelKey);
+        adminRenderOverview();
+      });
+
+      const add = $('[data-admin-new="' + panelKey + '"]', scope);
+      if (add) {
+        add.addEventListener('click', function () {
+          admin.editing[panelKey] = '';
+          adminRenderForm(panelKey);
+          const first = $('input, select, textarea', form);
+          if (first) first.focus();
+        });
+      }
+
+      const reset = $('[data-admin-reset="' + panelKey + '"]', scope);
+      if (reset) {
+        reset.addEventListener('click', function () {
+          const store = adminStore();
+          store[panelKey] = panel.seed();
+          admin.editing[panelKey] = '';
+          saveAdminStore('Restored the list this console opened with.');
+          adminRenderList(panelKey);
+          adminRenderForm(panelKey);
+          adminRenderOverview();
+        });
+      }
+
+      const exportButton = $('[data-admin-export="' + panelKey + '"]', scope);
+      if (exportButton) {
+        exportButton.addEventListener('click', function () {
+          const rows = adminStore()[panelKey] || [];
+          const text = JSON.stringify(rows, null, 2);
+          if (!window.Blob || !window.URL || !window.URL.createObjectURL) {
+            adminSay('This browser cannot download the file; the developer can read it from the saved data instead.', 'warn');
+            return;
+          }
+          const url = window.URL.createObjectURL(new window.Blob([text], { type: 'application/json' }));
+          const link = doc.createElement('a');
+          link.href = url;
+          link.download = 'togotane-' + panelKey + '.json';
+          doc.body.appendChild(link);
+          link.click();
+          doc.body.removeChild(link);
+          window.setTimeout(function () { window.URL.revokeObjectURL(url); }, 2000);
+          adminSay('Downloaded ' + rows.length + ' ' + panelKey + ' entries as JSON — this is what the developer puts back into the site.', 'ok');
+        });
+      }
+    });
+
+    const settingsForm = $('[data-admin-settings]', scope);
+    if (settingsForm) {
+      settingsForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        const store = adminStore();
+        ADMIN_SETTINGS.forEach(function (field) {
+          const wrap = $('[data-field="' + field.key + '"]', settingsForm);
+          store.settings[field.key] = wrap ? adminReadField(wrap) : '';
+        });
+        saveAdminStore('Settings saved in this browser. The site itself is rebuilt by the developer, so nothing published changed.');
+        adminSettingsView();
+      });
+
+      const settingsReset = $('[data-admin-reset="settings"]', scope);
+      if (settingsReset) {
+        settingsReset.addEventListener('click', function () {
+          adminStore().settings = adminSeededSettings();
+          saveAdminStore('Settings restored to the values the published site uses.');
+          adminRenderSettings();
+          adminSettingsView();
+        });
+      }
+    }
+  }
+
+  function initAdmin(scope) {
+    const gate = $('[data-admin-gate]', scope);
+    const shell = $('[data-admin-shell]', scope);
+    if (!gate || !shell) return;
+
+    bindAdminPanels(scope);
+
+    gate.addEventListener('submit', function (event) {
+      event.preventDefault();
+      const input = doc.getElementById('ad-token');
+      const error = doc.getElementById('ad-token-error');
+      const value = input ? input.value.trim() : '';
+
+      if (value.length < 4) {
+        if (error) {
+          error.hidden = false;
+          error.textContent = 'Enter the station code you were given.';
+        }
+        return;
+      }
+      if (error) error.hidden = true;
+
+      rememberStudioToken(value);
+      studio.token = value;
+      adminProbeStudio().then(function (status) {
+        admin.probe = status;
+        adminShow(true);
+      });
+    });
+
+    const leave = $('[data-admin-leave]', scope);
+    if (leave) {
+      leave.addEventListener('click', function () {
+        rememberStudioToken('');
+        studio.token = '';
+        admin.open = false;
+        adminShow(false);
+      });
+    }
+
+    studio.token = studioToken();
+    if (studio.token) {
+      adminProbeStudio().then(function (status) {
+        admin.probe = status;
+        adminShow(true);
+      });
+    } else {
+      adminShow(false);
+    }
+  }
+
   /* Boot ----------------------------------------------------------------- */
 
   function setYear() {
@@ -2764,6 +3467,7 @@
     initPodcasts(main);
     initWall(main);
     initStudio(main);
+    initAdmin(main);
     preselectTopic();
     applyLanguage(lang, false);
     updateEventCountdown();
